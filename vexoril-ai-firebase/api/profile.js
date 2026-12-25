@@ -77,7 +77,15 @@ async function linkAccount(db, decoded) {
   }
   return user.id;
 }
-
+async function checkCaptcha(token) {
+  if (!token) throw new HttpError(403, "Selesaikan verifikasi CAPTCHA, lalu masuk lagi.");
+  const response = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+    method: "POST",
+    body: new URLSearchParams({ secret: process.env.TURNSTILE_SECRET_KEY, response: token })
+  });
+  const result = await response.json();
+  if (!result.success) throw new HttpError(403, "Verifikasi CAPTCHA gagal. Coba lagi.");
+}
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
 
@@ -112,7 +120,11 @@ export default async function handler(req, res) {
       { auth: { persistSession: false, autoRefreshToken: false } }
     );
 
-    const userId = (await findLink(db, decoded.uid)) || (await linkAccount(db, decoded));
+    let userId = await findLink(db, decoded.uid);
+if (!userId) {
+  await checkCaptcha(req.body?.captcha);
+  userId = await linkAccount(db, decoded);
+}
 
     // Profil baru sudah dibuat oleh trigger on_auth_user_created.
     const { data: profile, error } = await db
