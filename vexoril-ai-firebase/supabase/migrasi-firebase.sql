@@ -12,8 +12,8 @@ create or replace function public.app_user_id()
 returns uuid language sql stable security definer set search_path to ''
 as $$
   select case
-    when auth.jwt()->>'iss' = 'https://securetoken.google.com/GANTI_PROJECT_ID'
-     and auth.jwt()->>'aud' = 'GANTI_PROJECT_ID'
+    when auth.jwt()->>'iss' = 'https://securetoken.google.com/vexoril'
+     and auth.jwt()->>'aud' = 'vexoril'
       then (select user_id from public.identity_links where firebase_uid = auth.jwt()->>'sub')
     when auth.jwt()->>'iss' like 'https://securetoken.google.com/%' then null
     else auth.uid()
