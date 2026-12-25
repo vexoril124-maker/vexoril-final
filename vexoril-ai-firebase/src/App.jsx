@@ -56,6 +56,8 @@ export default function App() {
   const voiceRef = useRef(false);
   const sendRef = useRef(null);
   const lastFiles = useRef({});
+  const captchaRef = useRef("");
+const [captchaKey, setCaptchaKey] = useState(0);
   const active = conversations.find(c => c.id === activeId);
 
   useEffect(() => onAuthStateChanged(auth, async user => {
@@ -67,10 +69,11 @@ export default function App() {
     }
     setAuthBusy(true);
     try {
-      const response = await fetch("/api/profile", {
-        method: "POST",
-        headers: { Authorization: `Bearer ${await user.getIdToken()}` }
-      });
+     const response = await fetch("/api/profile", {
+  method: "POST",
+  headers: { "Content-Type": "application/json", Authorization: `Bearer ${await user.getIdToken()}` },
+  body: JSON.stringify({ captcha: captchaRef.current })
+});
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.error || "Gagal menghubungkan akun.");
       if (payload.refreshToken) await user.getIdToken(true);
@@ -79,6 +82,7 @@ export default function App() {
       setSession({ user: { id: payload.profile.id, email: user.email } });
     } catch (err) {
       setAuthError(err.message);
+      setCaptchaKey(k => k + 1);
       await firebaseSignOut(auth);
     } finally { setAuthBusy(false); }
   }), []);
@@ -314,6 +318,7 @@ export default function App() {
           <button className="primary full" disabled={authBusy}>{authBusy ? "Memproses..." : authMode === "login" ? "Masuk" : "Daftar"}</button>
         </form>
         <button type="button" className="google-btn" onClick={signInGoogle} disabled={authBusy}>Masuk dengan Google</button>
+        <Turnstile key={captchaKey} onToken={t => { captchaRef.current = t; }} />
         <p className="switch-auth">{authMode === "login" ? "Belum punya akun?" : "Sudah punya akun?"} <button onClick={() => { setAuthMode(authMode === "login" ? "signup" : "login"); setAuthError(""); }}>{authMode === "login" ? "Daftar" : "Masuk"}</button></p>
       </div>
     </div>
