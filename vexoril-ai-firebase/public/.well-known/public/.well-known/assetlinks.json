@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "id.my.vexorilai.twa",
+        "sha256_cert_fingerprints": ["4E:7C:9F:D7:95:59:3C:6F:04:61:ED:D2:09:C5:21:8B:14:4E:21:06:9E:7C:6B:B7:6A:14:0E:DC:F5:B3:AD:BA"]
+      }
+    }]
