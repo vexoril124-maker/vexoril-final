@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 
 import MessageBody from "./MessageBody.jsx";
+import Turnstile from "./Turnstile.jsx";
 import { readAttachment } from "./attachments";
 import { canListen, listen, speak, stopSpeaking } from "./voice";
 
