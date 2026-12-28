@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { supabase, isSupabaseConfigured } from "./supabase";
 import { PremiumPanel, AdminPanel } from "./Premium.jsx";
+import CreateImage from "./CreateImage.jsx";
 import {
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
@@ -44,6 +45,7 @@ export default function App() {
   const [profile, setProfile] = useState(null);
   const [premiumOpen, setPremiumOpen] = useState(false);
   const [adminOpen, setAdminOpen] = useState(false);
+    const [imageOpen, setImageOpen] = useState(false);
   const isAdmin = profile?.role === "admin";
   const [model, setModel] = useState(DEFAULT_MODEL);
   const [files, setFiles] = useState([]);
@@ -326,6 +328,17 @@ const [captchaKey, setCaptchaKey] = useState(0);
 
   return (
     <div className="app-shell">
+            {imageOpen && (
+        <div className="vx-overlay">
+          <CreateImage
+            userId={session.user.id}
+            getToken={async () =>
+              (await supabase.auth.getSession()).data.session?.access_token
+            }
+            onClose={() => setImageOpen(false)}
+          />
+        </div>
+      )}
       {sidebarOpen && <div className="mobile-shade" onClick={() => setSidebarOpen(false)} />}
       <aside className={`sidebar ${sidebarOpen ? "open" : "closed"}`}>
         <div className="side-top"><Brand compact /><button className="icon-btn side-close" onClick={() => setSidebarOpen(false)}><X size={18}/></button></div>
@@ -349,6 +362,14 @@ const [captchaKey, setCaptchaKey] = useState(0);
           <button className="icon-btn menu-btn" onClick={() => setSidebarOpen(!sidebarOpen)}><Menu size={20}/></button>
           <div className="top-brand"><Brand compact /></div>
           <div className="top-actions">
+                        <button
+              type="button"
+              className="premium-top-btn"
+              onClick={() => setImageOpen(true)}
+            >
+              <Sparkles size={15} />
+              Gambar
+            </button>
             <button className="premium-top-btn" onClick={() => setPremiumOpen(true)}>✦ Premium</button>
             {isAdmin && <button className="admin-top-btn" onClick={() => setAdminOpen(true)}>Admin</button>}
           </div>
