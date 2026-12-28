@@ -19,7 +19,7 @@ import {
 
 import MessageBody from "./MessageBody.jsx";
 import Turnstile from "./Turnstile.jsx";
-import { readAttachment } from "./attachments";
+import { readAttachment, forEdit } from "./attachments";
 import { canListen, listen, speak, stopSpeaking } from "./voice";
 
 const DEFAULT_MODEL = "openrouter/auto";
@@ -262,7 +262,9 @@ const [captchaKey, setCaptchaKey] = useState(0);
 
       let answer;
       if (drawing) {
-        const { path } = await callApi("/api/image", { prompt: text });
+        const source = attached.find(f => f.kind === "image");
+        const edit = source ? await forEdit(source.blob) : {};
+        const { path } = await callApi("/api/image", { prompt: text, ...edit });
         answer = `Ini gambarnya.\n[[gambar:${path}]]`;
       } else {
         if (attached.length) lastFiles.current[conversationId] = attached;
@@ -350,7 +352,7 @@ const [captchaKey, setCaptchaKey] = useState(0);
           <button className="icon-btn menu-btn" onClick={() => setSidebarOpen(!sidebarOpen)}><Menu size={20}/></button>
           <div className="top-brand"><Brand compact /></div>
           <div className="top-actions">
-            <button className="premium-top-btn" onClick={() => setPremiumOpen(true)}>✦ Premium</button>
+            <button className="premium-top-btn" onClick={() => setPremiumOpen(true)}>âœ¦ Premium</button>
             {isAdmin && <button className="admin-top-btn" onClick={() => setAdminOpen(true)}>Admin</button>}
           </div>
           <div className="model-select"><Sparkles size={15}/><select value={model} onChange={e => setModel(e.target.value)}><option value={DEFAULT_MODEL}>OpenRouter Auto</option><option value="openai/gpt-4o-mini">GPT-4o mini</option><option value="anthropic/claude-haiku-4.5">Claude Haiku 4.5</option><option value="google/gemini-3.8-flash">Gemini 3.8 Flash</option></select><ChevronDown size={14}/></div>
@@ -364,7 +366,7 @@ const [captchaKey, setCaptchaKey] = useState(0);
               <h1>Apa yang ingin<br/><span>kamu ketahui?</span></h1>
               <p className="muted">Mulai percakapan dengan Vexoril AI. Tanyakan apa saja dan jelajahi berbagai kemungkinan.</p>
               <div className="suggestions">
-                {["Jelaskan sesuatu yang menarik","Bantu aku menulis ide","Buat rencana belajar"].map(s => <button key={s} onClick={() => setInput(s)}>{s}<span>↗</span></button>)}
+                {["Jelaskan sesuatu yang menarik","Bantu aku menulis ide","Buat rencana belajar"].map(s => <button key={s} onClick={() => setInput(s)}>{s}<span>â†—</span></button>)}
               </div>
             </div>
           ) : (
@@ -384,8 +386,8 @@ const [captchaKey, setCaptchaKey] = useState(0);
           {files.length > 0 && <div className="attach-list">{files.map((f, i) => <button type="button" className="file-chip" key={i} title="Hapus lampiran" onClick={() => setFiles(files.filter((_, n) => n !== i))}>{f.name} <X size={12}/></button>)}</div>}
           <div className="composer-tools">
             <input ref={fileRef} type="file" multiple hidden onChange={addFiles} accept="image/png,image/jpeg,image/webp,application/pdf,.txt,.md,.csv,.json,.js,.jsx,.ts,.tsx,.py,.html,.css,.sql"/>
-            <button type="button" onClick={() => fileRef.current.click()} disabled={imageMode}><Paperclip size={14}/> File</button>
-            <button type="button" className={imageMode ? "on" : ""} onClick={() => { setImageMode(!imageMode); setFiles([]); stopVoice(); }}><ImageIcon size={14}/> Buat gambar</button>
+            <button type="button" onClick={() => fileRef.current.click()}><Paperclip size={14}/> File</button>
+            <button type="button" className={imageMode ? "on" : ""} onClick={() => { setImageMode(!imageMode); stopVoice(); }}><ImageIcon size={14}/> Buat gambar</button>
             {canListen && <button type="button" className={listening && !voiceMode ? "on" : ""} onClick={dictate} disabled={voiceMode}><Mic size={14}/> Dikte</button>}
             {canListen && <button type="button" className={voiceMode ? "on" : ""} onClick={toggleVoice}><Headphones size={14}/> {voiceMode ? (listening ? "Mendengarkan" : "Stop suara") : "Voice chat"}</button>}
           </div>
