@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Paperclip } from "lucide-react";
+import { Paperclip, Download } from "lucide-react";
 import { supabase } from "./supabase";
 
 const MARK = /\[\[(gambar|file):([^\]]+)\]\]/g;
@@ -63,7 +63,15 @@ function StoredImage({ path }) {
     supabase.storage.from("chat-images").createSignedUrl(path, 3600)
       .then(({ data }) => setUrl(data?.signedUrl || ""));
   }, [path]);
-  return url ? <a href={url} target="_blank" rel="noreferrer"><img className="chat-image" src={url} alt="Gambar di chat" /></a> : <p className="muted">Memuat gambar...</p>;
+  if (!url) return <p className="muted">Memuat gambar...</p>;
+  // Parameter "download" membuat Supabase mengirim file sebagai unduhan.
+  const downloadUrl = `${url}&download=vexoril-${path.split("/").pop()}`;
+  return (
+    <div>
+      <a href={url} target="_blank" rel="noreferrer"><img className="chat-image" src={url} alt="Gambar di chat" /></a>
+      <div><a className="file-chip" href={downloadUrl}><Download size={12} /> Download gambar</a></div>
+    </div>
+  );
 }
 
 export default function MessageBody({ content }) {
