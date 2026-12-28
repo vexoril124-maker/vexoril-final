@@ -46,18 +46,31 @@ export default async function handler(req, res) {
       claimed = true;
     }
 
-    const response = await fetch(
-      `https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai/run/${MODEL}`,
-      {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${CLOUDFLARE_API_TOKEN}`,
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({ prompt, steps: 4 }),
-        signal: AbortSignal.timeout(45000)
-      }
-    );
+   create or replace function public.vx_my_id()
+returns text
+language sql stable security definer
+set search_path = ''
+as $$
+  select user_id::text from public.identity_links
+  where firebase_uid = (auth.jwt() ->> 'sub')
+$$;
+
+revoke execute on function public.vx_my_id() from public, anon;
+grant execute on function public.vx_my_id() to authenticated;
+
+alter policy "Users upload own chat images"
+on storage.objects
+with check (
+  bucket_id = 'chat-images'
+  and (storage.foldername(name))[1] = (select public.vx_my_id())
+);
+
+alter policy "Users read own chat images"
+on storage.objects
+using (
+  bucket_id = 'chat-images'
+  and (storage.foldername(name))[1] = (select public.vx_my_id())
+);
     const result = await response.json().catch(() => null);
     const b64 = result?.result?.image;
     if (!response.ok || !b64) {
