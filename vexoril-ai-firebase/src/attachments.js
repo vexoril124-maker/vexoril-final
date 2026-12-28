@@ -35,3 +35,18 @@ export async function readAttachment(file) {
   }
   throw new Error("Format belum didukung. Gunakan gambar, PDF, atau file teks.");
 }
+export async function forEdit(blob) {
+  const bitmap = await createImageBitmap(blob);
+  const long = Math.max(bitmap.width, bitmap.height);
+  const scale = Math.min(1, 511 / long);
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
+  canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  const size = n => Math.max(256, Math.round((n * 1024) / long / 16) * 16);
+  return {
+    image: canvas.toDataURL("image/jpeg", 0.9),
+    width: size(bitmap.width),
+    height: size(bitmap.height)
+  };
+}
