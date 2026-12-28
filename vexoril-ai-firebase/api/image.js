@@ -46,31 +46,28 @@ export default async function handler(req, res) {
       claimed = true;
     }
 
-   create or replace function public.vx_my_id()
-returns text
-language sql stable security definer
-set search_path = ''
-as $$
-  select user_id::text from public.identity_links
-  where firebase_uid = (auth.jwt() ->> 'sub')
-$$;
+    const { image, width, height } = req.body;
+    const headers = { Authorization: `Bearer ${CLOUDFLARE_API_TOKEN}` };
+    let model = MODEL, body;
 
-revoke execute on function public.vx_my_id() from public, anon;
-grant execute on function public.vx_my_id() to authenticated;
+    if (image) {
+      if (!/^data:image\/jpeg;base64,/.test(image)) throw new HttpError(400, "Gambar tidak valid.");
+      const clamp = n => String(Math.min(1024, Math.max(256, Number(n) || 1024)));
+      model = "@cf/black-forest-labs/flux-2-klein-4b";
+      body = new FormData();
+      body.append("prompt", prompt);
+      body.append("width", clamp(width));
+      body.append("height", clamp(height));
+      body.append("input_image_0", new Blob([Buffer.from(image.split(",")[1], "base64")], { type: "image/jpeg" }), "input.jpg");
+    } else {
+      headers["Content-Type"] = "application/json";
+      body = JSON.stringify({ prompt, steps: 4 });
+    }
 
-alter policy "Users upload own chat images"
-on storage.objects
-with check (
-  bucket_id = 'chat-images'
-  and (storage.foldername(name))[1] = (select public.vx_my_id())
-);
-
-alter policy "Users read own chat images"
-on storage.objects
-using (
-  bucket_id = 'chat-images'
-  and (storage.foldername(name))[1] = (select public.vx_my_id())
-);
+    const response = await fetch(
+      `https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai/run/${model}`,
+      { method: "POST", headers, body, signal: AbortSignal.timeout(45000) }
+    );
     const result = await response.json().catch(() => null);
     const b64 = result?.result?.image;
     if (!response.ok || !b64) {
