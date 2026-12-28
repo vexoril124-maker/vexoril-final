@@ -3,69 +3,79 @@ import { requireUser, fail, HttpError } from "./_lib.js";
 
 export const config = { maxDuration: 60 };
 
-const FREE_IMAGE_LIMIT = 5;
+const MODEL = "@cf/black-forest-labs/flux-1-schnell";
+const FREE_DAILY = 10;
+const PREMIUM_DAILY = 100;
 
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed." });
 
-  let db, usageId;
+  let db, userId, claimed = false;
   try {
     const user = await requireUser(req);
     db = user.db;
-    const userId = user.userId;
+    userId = user.userId;
 
     const prompt = typeof req.body?.prompt === "string" ? req.body.prompt.trim().slice(0, 2000) : "";
     if (!prompt) throw new HttpError(400, "Tulis deskripsi gambar.");
+
+    const { CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_API_TOKEN } = process.env;
+    if (!CLOUDFLARE_ACCOUNT_ID || !CLOUDFLARE_API_TOKEN) {
+      throw new HttpError(500, "Layanan gambar belum dikonfigurasi.");
+    }
 
     const { data: profile, error: profileError } = await db.from("profiles")
       .select("role,premium_until").eq("id", userId).single();
     if (profileError) throw profileError;
     const premium = profile.premium_until && new Date(profile.premium_until) > new Date();
-    const isFree = !premium && profile.role !== "admin";
 
-    // Kosong = Premium tanpa batas. Isi env ini jika nanti ingin dibatasi per 24 jam.
-    const premiumDaily = Number(process.env.PREMIUM_DAILY_LIMIT) || null;
-    const limit = isFree ? FREE_IMAGE_LIMIT : profile.role === "admin" ? null : premiumDaily;
-
-    const { data: claimed, error: claimError } = await db.rpc("claim_image_quota", {
-      p_user: userId,
-      p_free: isFree,
-      p_limit: limit,
-      p_window: isFree ? null : "24 hours"
-    });
-    if (claimError) throw claimError;
-    if (!claimed) {
-      throw new HttpError(403, isFree
-        ? "Jatah 5 gambar gratis sudah habis. Upgrade ke Premium."
-        : "Batas gambar harian tercapai. Coba lagi besok.");
+    // Admin tidak dibatasi (sama seperti sebelumnya).
+    if (profile.role !== "admin") {
+      const limit = premium ? PREMIUM_DAILY : FREE_DAILY;
+      const { data: remaining, error: quotaError } = await db.rpc("vx_consume_image_quota", {
+        p_user: userId,
+        p_limit: limit
+      });
+      if (quotaError) throw quotaError;
+      if (!(remaining >= 0)) {
+        throw new HttpError(403, premium
+          ? `Batas ${limit} gambar hari ini tercapai. Coba lagi besok.`
+          : `Jatah ${limit} gambar gratis hari ini habis. Coba lagi besok atau upgrade ke Premium.`);
+      }
+      claimed = true;
     }
-    usageId = claimed;
 
-    const response = await fetch("https://openrouter.ai/api/v1/images", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`,
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({ model: process.env.IMAGE_MODEL || "recraft/recraft-v4.1-flash-v2", prompt })
-    });
-    const result = await response.json();
-    const b64 = result?.data?.[0]?.b64_json;
+    const response = await fetch(
+      `https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai/run/${MODEL}`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${CLOUDFLARE_API_TOKEN}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ prompt, steps: 4 }),
+        signal: AbortSignal.timeout(45000)
+      }
+    );
+    const result = await response.json().catch(() => null);
+    const b64 = result?.result?.image;
     if (!response.ok || !b64) {
-      console.error("Image error:", result?.error);
-      throw new HttpError(502, result?.error?.message || "Gambar gagal dibuat.");
+      console.error("Image error:", response.status, JSON.stringify(result?.errors || []));
+      if (result?.errors?.some(e => e.code === 3036)) {
+        throw new HttpError(429, "Kuota gambar Vexoril hari ini sudah habis. Coba lagi besok.");
+      }
+      throw new HttpError(502, "Gambar gagal dibuat. Coba lagi atau ubah deskripsinya.");
     }
 
-    const bytes = Buffer.from(b64, "base64");
-    const type = bytes[0] === 0xff ? "image/jpeg" : bytes.toString("ascii", 8, 12) === "WEBP" ? "image/webp" : "image/png";
-    const path = `${userId}/${randomUUID()}.${type.split("/")[1]}`;
-    const { error } = await db.storage.from("chat-images").upload(path, bytes, { contentType: type });
+    const path = `${userId}/${randomUUID()}.jpg`;
+    const { error } = await db.storage.from("chat-images")
+      .upload(path, Buffer.from(b64, "base64"), { contentType: "image/jpeg" });
     if (error) throw error;
     return res.status(200).json({ path });
   } catch (error) {
     // Gagal dibuat: jatah dikembalikan.
-    if (usageId) await db.from("image_usage").delete().eq("id", usageId);
+    if (claimed) await db.rpc("vx_refund_image_quota", { p_user: userId });
     return fail(res, error);
   }
 }
