@@ -59,3 +59,85 @@
 .message-text pre code{background:none;padding:0}
 .message-text>:last-child{margin-bottom:0}
 .messages .message.user .message-text>:last-child{margin-bottom:0}
+
+/* Tema terang */
+:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="light"]{color:#101938;background:#f4f5fa}
+:root[data-theme="light"] body{background:radial-gradient(ellipse at 60% -20%,#d9dbee 0%,#f1f2f8 45%,#f5f7fa 100%)}
+:root[data-theme="light"] .sidebar{border-right:1px solid #dde0ec}
+:root[data-theme="light"] .brand strong span{color:#281c71}
+:root[data-theme="light"] .brand small{color:#5a6380}
+:root[data-theme="light"] .new-chat{border:1px solid #cacbde;background:#e6e8f1;color:#0f0d32}
+:root[data-theme="light"] .new-chat:hover,:root[data-theme="light"] .suggestions button:hover{background:#dcddeb}
+:root[data-theme="light"] .history-item{color:#3c455e}
+:root[data-theme="light"] .history-item.selected{background:#e2e4ef;color:#1f1f1f}
+:root[data-theme="light"] .delete-chat{color:#616984}
+:root[data-theme="light"] .profile{border-top:1px solid #dcdfea}
+:root[data-theme="light"] .avatar{background:#d9dae9;color:#191553}
+:root[data-theme="light"] .profile-email{color:#373e55}
+:root[data-theme="light"] .icon-btn{color:#484f6b}
+:root[data-theme="light"] .icon-btn:hover{background:#dcdfec;color:#1f1f1f}
+:root[data-theme="light"] .topbar{border-bottom:1px solid #e1e3ee;background:#f1f2f8a8}
+:root[data-theme="light"] .model-select{border:1px solid #d6d8e6;background:#e8eaf3;color:#211c70}
+:root[data-theme="light"] .model-select select{color:#1e2346}
+:root[data-theme="light"] .model-select option{background:#e8e9f2;color:#1f1f1f}
+:root[data-theme="light"] .eyebrow{color:#251c70}
+:root[data-theme="light"] .muted{color:#58607c}
+:root[data-theme="light"] .suggestions button{border:1px solid #d5d8e6;background:#e9ecf4;color:#2e3653}
+:root[data-theme="light"] .suggestions button span{color:#271c70}
+:root[data-theme="light"] .message-avatar{background:#dadceb;color:#241964}
+:root[data-theme="light"] .message.user .message-avatar{background:#d4dae8;color:#142650}
+:root[data-theme="light"] .message-role{color:#1d175d}
+:root[data-theme="light"] .message.user .message-role{color:#223566}
+:root[data-theme="light"] .message-text{color:#1d233c}
+:root[data-theme="light"] .composer{border:1px solid #cdd0e0;background:#e8eaf3}
+:root[data-theme="light"] .composer textarea{color:#131631}
+:root[data-theme="light"] .inline-error,:root[data-theme="light"] .error-box{color:#5e181e;background:#eedce5;border:1px solid #e2bfca}
+:root[data-theme="light"] .auth-card{border:1px solid #d3d6e5;background:linear-gradient(145deg,#e6e8f2ee,#eeeff7ee)}
+:root[data-theme="light"] .auth-form label{color:#353c56}
+:root[data-theme="light"] .auth-form input{border:1px solid #ccd0e0;background:#eef0f8;color:#1f1f1f}
+:root[data-theme="light"] .switch-auth{color:#5a6480}
+:root[data-theme="light"] .switch-auth button{color:#261a66}
+:root[data-theme="light"] .setup-code{background:#f1f4fa;border:1px solid #d3d7e6;color:#211862}
+@media(max-width:700px){:root[data-theme="light"] .sidebar.closed{border-right:1px solid #dde0ec}
+:root[data-theme="light"] .mobile-shade{background:#ffffff88}
+}
+:root[data-theme="light"] .premium-top-btn,:root[data-theme="light"] .admin-top-btn{background:#dedcee;color:#1d134b}
+:root[data-theme="light"] .admin-top-btn{border-color:#c8dfdd;background:#e5f3f2;color:#1e775c}
+:root[data-theme="light"] .modal-backdrop{background:#f8fafddc}
+:root[data-theme="light"] .modal-card{border:1px solid #cbcee0;background:#e8ebf5}
+:root[data-theme="light"] .plan-card{border:1px solid #cbcfe0;background:#e3e7f1;color:#191e3a}
+:root[data-theme="light"] .plan-card.chosen{background:#d7d6ea}
+:root[data-theme="light"] .plan-card strong{color:#2e3755}
+:root[data-theme="light"] .plan-card b{color:#1f1f1f}
+:root[data-theme="light"] .plan-card small{color:#566281}
+:root[data-theme="light"] .popular-tag{color:#26185e}
+:root[data-theme="light"] .payment-instructions,:root[data-theme="light"] .proof-form,:root[data-theme="light"] .admin-qris{border:1px solid #d0d4e4;background:#e5e9f2}
+:root[data-theme="light"] .payment-area h3,:root[data-theme="light"] .payment-history h3,:root[data-theme="light"] .admin-qris h3,:root[data-theme="light"] .admin-payments h3{color:#1c223c}
+:root[data-theme="light"] .payment-instructions p{color:#45516e}
+:root[data-theme="light"] .qris-placeholder{color:#5e6a88}
+:root[data-theme="light"] .file-picker{color:#2e3653}
+:root[data-theme="light"] .file-picker input{color:#4e5a79}
+:root[data-theme="light"] .file-name{color:#271c70}
+:root[data-theme="light"] .payment-history{border-top:1px solid #d6d9e6}
+:root[data-theme="light"] .payment-row{color:#2e3753}
+:root[data-theme="light"] .status{background:#d2d6e2;color:#313e5d}
+:root[data-theme="light"] .status-pending{background:#eee8dc;color:#856921}
+:root[data-theme="light"] .status-approved{background:#dcf1eb;color:#249068}
+:root[data-theme="light"] .status-rejected{background:#ead7dd;color:#741d2b}
+:root[data-theme="light"] .error-text{color:#701c26}
+:root[data-theme="light"] .success-text,:root[data-theme="light"] .success-box{color:#278e68;background:#dff3ef}
+:root[data-theme="light"] .field-label{color:#3d4a69}
+:root[data-theme="light"] .field-label textarea{border:1px solid #cbcfe0;background:#eceff7;color:#181d3a}
+:root[data-theme="light"] .admin-payment-info b{color:#1c233b}
+:root[data-theme="light"] .admin-payment-info small{color:#5d6989}
+:root[data-theme="light"] .secondary-btn,:root[data-theme="light"] .approve-btn,:root[data-theme="light"] .reject-btn{border:1px solid #c1c6d8;background:#dce0ec;color:#252f4b}
+:root[data-theme="light"] .approve-btn{background:#d9f1e9;border-color:#bfe7d9;color:#1d7652}
+:root[data-theme="light"] .reject-btn{background:#ead7de;border-color:#dbbdc5;color:#5f1823}
+:root[data-theme="light"] .google-btn{border:1px solid #ccd0e0;background:#e3e7f1;color:#191e3a}
+:root[data-theme="light"] .composer-tools button{border:1px solid #d5d8e6;background:#e9ecf4;color:#2e3653}
+:root[data-theme="light"] .composer-tools button.on{background:#d7d6ea;color:#1f1f1f}
+:root[data-theme="light"] .file-chip{border:1px solid #cbcfe0;background:#e3e7f1;color:#2e3653}
+:root[data-theme="light"] .messages .message.user .message-content{background: #d0cfe7;border: 1px solid #bfbddc}
+:root[data-theme="light"] .message-text code{background:#e3e7f1}
+:root[data-theme="light"] .message-text pre{background:#eceff7;border:1px solid #d3d7e6}
