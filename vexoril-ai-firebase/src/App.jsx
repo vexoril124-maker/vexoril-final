@@ -241,13 +241,14 @@ const [captchaKey, setCaptchaKey] = useState(0);
     let nextMessages = active.messages;
     try {
       let content = text || "Tolong jelaskan lampiran ini.";
-      for (const f of drawing ? [] : attached) {
+           for (const f of drawing ? [] : attached) {
+        const label = `\n[[file:${f.name.replace(/[\[\]]/g, "")}]]`;
         if (f.kind === "image") {
           const path = `${session.user.id}/${crypto.randomUUID()}.jpg`;
           const { error: upError } = await supabase.storage.from("chat-images").upload(path, f.blob, { contentType: "image/jpeg" });
-          if (upError) throw upError;
-          content += `\n[[gambar:${path}]]`;
-        } else content += `\n[[file:${f.name.replace(/[\[\]]/g, "")}]]`;
+          if (upError) console.warn("Upload gambar gagal:", upError.message);
+          content += upError ? label : `\n[[gambar:${path}]]`;
+        } else content += label;
       }
       nextMessages = [...active.messages, { role: "user", content }];
       const title = active.messages.length ? active.title : (text || attached[0].name).slice(0, 48);
